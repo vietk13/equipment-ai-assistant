@@ -18,7 +18,7 @@ import argparse, json, os, re, subprocess, sys, time, urllib.request
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHAT_URL = os.environ.get("CHAT_URL", "http://localhost/project_mechanic/project_equipment_management/api/chat.php")
+CHAT_URL = os.environ.get("CHAT_URL", "http://localhost:8080/api/chat.php")
 MYSQL = os.environ.get("MYSQL_BIN", "mysql")
 DB = os.environ.get("DB_NAME", "project_equipment_management")
 
