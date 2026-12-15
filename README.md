@@ -17,7 +17,7 @@ Bài **không nộp video**; thay vào đó thầy có thể tự xem kết qu�
 | Thứ tự | Xem gì | Để thấy gì |
 |---|---|---|
 | 1 | [docs/REPORT.md](docs/REPORT.md) | Tài liệu đủ 8 mục của đề (bài toán, dữ liệu, kiến trúc, đánh giá, phân tích lỗi, cải tiến, Responsible AI, triển khai) |
-| 2 | [docs/slides.html](docs/slides.html) | Slide tóm tắt. Trên GitHub file này chỉ hiện mã nguồn: tải repo về và mở bằng trình duyệt, bấm ← → để chuyển slide |
+| 2 | **[Slide tóm tắt (mở trực tiếp)](https://vietk13.github.io/equipment-ai-assistant/docs/slides.html)** | 12 slide; bấm ← → hoặc click để chuyển. (File nguồn: [docs/slides.html](docs/slides.html)) |
 | 3 | [docs/DEMO_TRANSCRIPT.md](docs/DEMO_TRANSCRIPT.md) | **Bản ghi demo thật** 6 câu hỏi: câu trả lời, SQL AI đã chạy, nguồn tài liệu, latency/token (có cả 2 câu thử an toàn) |
 | 4 | [Ảnh giao diện – hỏi số liệu](docs/demo/demo_sql.jpg) · [Ảnh giao diện – hỏi quy trình SOP](docs/demo/demo_rag.jpg) | Giao diện chat thật chạy trên dữ liệu thật |
 | 5 | [eval/results/](eval/results) và [eval/questions.json](eval/questions.json) | 38 câu hỏi chuẩn và kết quả từng biến thể (baseline 26,3% so với AI 97,4%) |
