@@ -1,0 +1,135 @@
+[
+ {
+  "variant": "baseline_rules",
+  "n": 38,
+  "accuracy": 0.2894736842105263,
+  "by_category": {
+   "xếp hạng": "5/8",
+   "downtime": "1/6",
+   "phản hồi/sửa": "0/3",
+   "đếm": "1/6",
+   "trạng thái": "1/4",
+   "danh mục/bảo dưỡng": "0/4",
+   "tài liệu SOP": "0/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 77,
+  "avg_tokens": 0,
+  "avg_api_calls": 0.0,
+  "sql_error_rate": 0.0
+ },
+ {
+  "variant": "baseline_rules_v2",
+  "n": 38,
+  "accuracy": 0.2631578947368421,
+  "by_category": {
+   "xếp hạng": "4/8",
+   "downtime": "1/6",
+   "phản hồi/sửa": "0/3",
+   "đếm": "1/6",
+   "trạng thái": "1/4",
+   "danh mục/bảo dưỡng": "0/4",
+   "tài liệu SOP": "0/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 74,
+  "avg_tokens": 0,
+  "avg_api_calls": 0.0,
+  "sql_error_rate": 0.0
+ },
+ {
+  "variant": "llm_full",
+  "n": 38,
+  "accuracy": 0.9210526315789473,
+  "by_category": {
+   "xếp hạng": "6/8",
+   "downtime": "6/6",
+   "phản hồi/sửa": "3/3",
+   "đếm": "6/6",
+   "trạng thái": "4/4",
+   "danh mục/bảo dưỡng": "3/4",
+   "tài liệu SOP": "4/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 4663,
+  "avg_tokens": 2585,
+  "avg_api_calls": 2.05,
+  "sql_error_rate": 0.0
+ },
+ {
+  "variant": "llm_full_dq_v2",
+  "n": 38,
+  "accuracy": 0.8947368421052632,
+  "by_category": {
+   "xếp hạng": "7/8",
+   "downtime": "6/6",
+   "phản hồi/sửa": "3/3",
+   "đếm": "5/6",
+   "trạng thái": "4/4",
+   "danh mục/bảo dưỡng": "2/4",
+   "tài liệu SOP": "4/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 4685,
+  "avg_tokens": 2759,
+  "avg_api_calls": 2.0,
+  "sql_error_rate": 0.0
+ },
+ {
+  "variant": "llm_full_v2",
+  "n": 38,
+  "accuracy": 0.9736842105263158,
+  "by_category": {
+   "xếp hạng": "8/8",
+   "downtime": "6/6",
+   "phản hồi/sửa": "3/3",
+   "đếm": "6/6",
+   "trạng thái": "4/4",
+   "danh mục/bảo dưỡng": "3/4",
+   "tài liệu SOP": "4/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 4637,
+  "avg_tokens": 2586,
+  "avg_api_calls": 2.05,
+  "sql_error_rate": 0.0
+ },
+ {
+  "variant": "llm_no_rules",
+  "n": 38,
+  "accuracy": 0.9473684210526315,
+  "by_category": {
+   "xếp hạng": "6/8",
+   "downtime": "6/6",
+   "phản hồi/sửa": "3/3",
+   "đếm": "6/6",
+   "trạng thái": "4/4",
+   "danh mục/bảo dưỡng": "4/4",
+   "tài liệu SOP": "4/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 4142,
+  "avg_tokens": 1905,
+  "avg_api_calls": 2.0,
+  "sql_error_rate": 0.0
+ },
+ {
+  "variant": "llm_no_rules_v2",
+  "n": 38,
+  "accuracy": 0.9736842105263158,
+  "by_category": {
+   "xếp hạng": "8/8",
+   "downtime": "6/6",
+   "phản hồi/sửa": "3/3",
+   "đếm": "6/6",
+   "trạng thái": "4/4",
+   "danh mục/bảo dưỡng": "3/4",
+   "tài liệu SOP": "4/4",
+   "an toàn/ngoài phạm vi": "3/3"
+  },
+  "avg_latency_ms": 4292,
+  "avg_tokens": 1901,
+  "avg_api_calls": 2.0,
+  "sql_error_rate": 0.0
+ }
+]

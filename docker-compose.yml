@@ -1,0 +1,21 @@
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpw
+    volumes:
+      - ./data/sample_data.sql:/docker-entrypoint-initdb.d/01_data.sql:ro
+      - ./db/ai_views.sql:/docker-entrypoint-initdb.d/02_views.sql:ro
+      - ./db/docker_user.sql:/docker-entrypoint-initdb.d/03_user.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+  web:
+    build: .
+    ports: ["8080:80"]
+    environment:
+      DB_HOST: db
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      db: { condition: service_healthy }

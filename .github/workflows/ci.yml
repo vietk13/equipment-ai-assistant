@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env: { MARIADB_ROOT_PASSWORD: rootpw }
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.3" }
+      - name: Lint PHP
+        run: for f in $(find . -name '*.php'); do php -l "$f"; done
+      - name: Kiểm thử bộ lọc SQL
+        run: php tests/test_guard.php
+      - name: Nạp dữ liệu mẫu + view
+        run: |
+          mysql -h127.0.0.1 -uroot -prootpw < data/sample_data.sql
+          mysql -h127.0.0.1 -uroot -prootpw < db/ai_views.sql
+          mysql -h127.0.0.1 -uroot -prootpw < db/docker_user.sql
+      - name: Đánh giá baseline (không cần API key)
+        env: { DB_HOST: "127.0.0.1" }
+        run: python eval/run_eval.py --variants baseline_rules

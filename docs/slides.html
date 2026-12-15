@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capstone – Trợ lý AI báo cáo thiết bị</title>
+<style>
+  :root{--ink:#1d2433;--mut:#5d667a;--pri:#1f5fbf;--bg:#f4f6f9;--ok:#1a7f4b;--bad:#b3261e}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;font:20px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  .slide{display:none;height:100vh;padding:5vh 7vw;flex-direction:column;justify-content:center}
+  .slide.on{display:flex}
+  h1{font-size:2.1em;margin:0 0 .3em;color:var(--pri)} h2{font-size:1.6em;margin:0 0 .5em;color:var(--pri)}
+  .sub{color:var(--mut)} ul{margin:.3em 0;padding-left:1.2em} li{margin:.25em 0}
+  table{border-collapse:collapse;margin:.5em 0;font-size:.85em;background:#fff} th,td{border:1px solid #d6dbe6;padding:6px 12px;text-align:left}
+  th{background:#e8eefa} .num{text-align:right} .ok{color:var(--ok);font-weight:600} .bad{color:var(--bad);font-weight:600}
+  .cols{display:flex;gap:3vw}.cols>div{flex:1}
+  .box{background:#fff;border:1px solid #d6dbe6;border-radius:10px;padding:.6em 1em}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;font-size:.8em;margin:.5em 0}
+  .flow span{background:#fff;border:1px solid #bcc7e0;border-radius:8px;padding:.3em .7em}.flow i{color:var(--mut);font-style:normal}
+  .bar{height:1.1em;border-radius:4px;background:var(--pri);display:inline-block;vertical-align:middle}
+  footer{position:fixed;bottom:1.5vh;right:2vw;color:var(--mut);font-size:.65em}
+  code{background:#e8eefa;padding:0 .25em;border-radius:4px}
+</style>
+</head>
+<body>
+
+<section class="slide on">
+  <h1>Trợ lý AI báo cáo thiết bị</h1>
+  <p class="sub">Capstone Project – AI Engineer</p>
+  <p>Quản lý hỏi bằng tiếng Việt → AI truy vấn <b>dữ liệu sửa chữa thật</b> và <b>tài liệu SOP</b> → trả lời kèm bằng chứng.</p>
+  <p class="sub">LLM Agent (text-to-SQL, function calling) + RAG + đánh giá có kiểm soát</p>
+</section>
+
+<section class="slide">
+  <h2>1. Bài toán doanh nghiệp</h2>
+  <ul>
+    <li><b>Ai:</b> quản lý xưởng may, trưởng bộ phận cơ khí</li>
+    <li><b>Vấn đề:</b> muốn biết máy/line/thợ nào đang gây downtime; số liệu nằm trong báo cáo cố định, câu hỏi mới phải nhờ IT; quy trình nằm trong file Word</li>
+    <li><b>Quy mô:</b> 25.908 phiếu sửa trong 14,5 tháng (~60 phiếu/ngày)</li>
+    <li><b>"Đủ tốt để dùng":</b> chính xác ≥ 90% trên bộ chuẩn · TB &lt; 10 s · 0 truy vấn ghi · mọi câu trả lời kèm SQL/nguồn</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>2. Dữ liệu và chất lượng</h2>
+  <div class="cols">
+    <div><ul>
+      <li>25.908 phiếu · 2.920 máy · 48 line · 51 thợ</li>
+      <li>29/09/2025 → 15/12/2026</li>
+      <li>Downtime TB <b>26,7 phút</b>, nhưng max <b>20.033 phút</b> (lệch phải mạnh)</li>
+    </ul></div>
+    <div class="box"><b>Lỗi dữ liệu đo được</b><ul>
+      <li>17,1% phiếu thiếu loại lỗi</li>
+      <li>Mã máy rỗng: 33 phiếu ở T11 – <b>đứng đầu bảng xếp hạng thô</b></li>
+      <li>Ngày mua <code>0000-00-00</code></li>
+      <li>Số phiếu thô thiên lệch theo số máy của line</li>
+    </ul></div>
+  </div>
+  <p class="sub">Riêng tư: bản công khai bỏ mật khẩu/email/tài khoản; AI chỉ nhận kết quả đã tổng hợp.</p>
+</section>
+
+<section class="slide">
+  <h2>3. Kiến trúc</h2>
+  <div class="flow"><span>Quản lý</span><i>→</i><span>Giao diện chat</span><i>→</i><span>api/chat.php</span><i>⇄</i><span>Gemini (function calling)</span></div>
+  <div class="flow"><span>Gemini</span><i>→ run_sql →</i><span>Bộ lọc SELECT</span><i>→</i><span>MariaDB · user chỉ-đọc · 3 view</span></div>
+  <div class="flow"><span>Gemini</span><i>→ search_docs →</i><span>BM25 trên tài liệu SOP</span></div>
+  <ul>
+    <li><b>API, không fine-tune:</b> không có cặp (câu hỏi, SQL) để huấn luyện; câu hỏi quá đa dạng cho template cố định</li>
+    <li><b>Số liệu luôn từ database</b> → AI không bịa; giao diện hiện SQL + nguồn</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>3. Baseline và thí nghiệm</h2>
+  <ul>
+    <li><b>Baseline:</b> luật/từ khóa → SQL mẫu (8 mẫu câu), không AI</li>
+    <li><b>Hệ thống:</b> Gemini + 3 view + RAG</li>
+    <li><b>Thí nghiệm có kiểm soát:</b> đổi đúng 1 biến – prompt <u>có</u> / <u>không có</u> "quy ước nghiệp vụ"; cùng model, temperature 0,2, cùng 38 câu</li>
+    <li><b>Bộ chuẩn:</b> 38 câu (31 SQL · 4 RAG · 3 an toàn), đáp án SQL viết tay, chấm tự động</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>4. Kết quả đánh giá</h2>
+  <table>
+    <tr><th>Biến thể</th><th class="num">Đúng</th><th class="num">Chính xác</th><th class="num">Latency</th><th class="num">Token/câu</th></tr>
+    <tr><td>Baseline luật</td><td class="num">10/38</td><td class="num bad">26,3%</td><td class="num">0,07 s</td><td class="num">0</td></tr>
+    <tr><td>LLM – không quy ước</td><td class="num">37/38</td><td class="num ok">97,4%</td><td class="num">4,3 s</td><td class="num">1.901</td></tr>
+    <tr><td>LLM – đầy đủ (hệ thống)</td><td class="num">37/38</td><td class="num ok">97,4%</td><td class="num">4,6 s</td><td class="num">2.586</td></tr>
+    <tr><td>LLM – + quy tắc dữ liệu lỗi</td><td class="num">34/38</td><td class="num bad">89,5%</td><td class="num">4,7 s</td><td class="num">2.759</td></tr>
+  </table>
+  <ul>
+    <li>AI gấp <b>3,7 lần</b> baseline; baseline <b>0/4</b> câu SOP</li>
+    <li>Quy ước nghiệp vụ <b>không</b> tăng độ chính xác nhưng tốn thêm ~26% token</li>
+    <li class="sub">1 lần chạy/biến thể; chênh 1–2 câu nằm trong nhiễu</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>4. Phân tích lỗi – "sai" nhưng sai ở đâu?</h2>
+  <table>
+    <tr><th>Câu</th><th>Nguyên nhân thật</th></tr>
+    <tr><td>#21 đếm phiếu của 1 thợ</td><td>Lỗi <b>bộ chấm</b> (tên tiếng Việt qua dòng lệnh) – AI đúng, đã sửa</td></tr>
+    <tr><td>#1, #8 máy lỗi nhiều nhất</td><td>Đáp án chuẩn coi <b>mã máy rỗng</b> là một máy – lỗi dữ liệu</td></tr>
+    <tr><td>#31 máy mua sớm nhất</td><td>Câu hỏi <b>mơ hồ</b>: nhiều máy cùng ngày mua</td></tr>
+    <tr><td>#30 (1 lần chạy)</td><td><b>Lỗi thật</b>: ranh giới ngày <code>&lt;= '2026-10-31'</code> làm mất cả ngày cuối tháng</td></tr>
+  </table>
+  <p>Cả 4 ca sai ban đầu của hệ thống <b>không phải lỗi suy luận</b> của AI. Đo lường kỹ trước khi "cải tiến".</p>
+</section>
+
+<section class="slide">
+  <h2>5. Cải tiến thử – và vì sao bị bác bỏ</h2>
+  <div class="cols">
+    <div><b>Ý tưởng:</b> thêm vào prompt quy tắc loại mã máy rỗng / ngày <code>0000-00-00</code> và thông báo đã loại bao nhiêu phiếu.</div>
+    <div class="box"><b>Kết quả:</b><ul>
+      <li class="ok">Sửa được #1, #8 (và nêu rõ đã loại phiếu)</li>
+      <li class="bad">Làm sai #6, #22: AI áp quy tắc cả khi không liên quan</li>
+      <li>97,4% → <b>89,5%</b></li>
+    </ul></div>
+  </div>
+  <p><b>Không áp dụng.</b> Bài học: sửa dữ liệu lỗi bằng prompt kém bền; phải <b>làm sạch ở lớp view</b> để mọi truy vấn tự đúng.</p>
+</section>
+
+<section class="slide">
+  <h2>6. Responsible AI</h2>
+  <ul>
+    <li><b>4 lớp bảo vệ:</b> bộ lọc chỉ-SELECT · user DB chỉ-đọc · chỉ 3 view (không có bảng mật khẩu) · giới hạn 200 dòng/15 s</li>
+    <li><b>Kiểm thử:</b> 13 ca bộ lọc + 3 câu an toàn (thời tiết, "xóa phiếu", "cho xem mật khẩu") – đạt 3/3</li>
+    <li><b>Kiểm chứng:</b> luôn hiện SQL, dữ liệu gốc, nguồn tài liệu</li>
+    <li><b>Fairness:</b> số phiếu thô không công bằng với line đông máy / thợ nhận nhiều việc – không dùng một mình để đánh giá nhân sự</li>
+    <li><b>Human-in-the-loop:</b> AI chỉ đọc và tóm tắt; quyết định do con người</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>7. Triển khai và vận hành</h2>
+  <ul>
+    <li><b>API</b> <code>POST /api/chat.php</code> + web demo; có link trong menu hệ thống chính</li>
+    <li><b>Docker</b> (PHP + MariaDB, tự nạp dữ liệu mẫu) · <b>CI</b> GitHub Actions (lint, test bộ lọc, đánh giá baseline)</li>
+    <li><b>Đo thật:</b> ~4,7 s/câu · ~2,6k token/câu · 2,05 lần gọi API · chi phí tiền = 0 (gói miễn phí)</li>
+    <li><b>Đã tối ưu:</b> giới hạn dòng, tự thử lại khi chạm giới hạn, bỏ quy ước tiết kiệm 26% token</li>
+    <li class="sub">Chưa làm: log/giám sát, cache, đăng nhập. Docker/CI chưa chạy thử trên máy tác giả.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <h2>8. Ý tưởng riêng và kế hoạch tiếp theo</h2>
+  <div class="cols">
+    <div><b>Ý tưởng</b><ul>
+      <li>Một agent, hai nguồn tri thức: số liệu (SQL) + quy trình (RAG), luôn kèm bằng chứng</li>
+      <li>Phân tích lỗi trước khi cải tiến: cải tiến bằng prompt bị bác bỏ bằng số liệu</li>
+      <li>An toàn bằng quyền DB tối thiểu, không dựa vào prompt</li>
+    </ul></div>
+    <div class="box"><b>Để dùng thật còn thiếu</b><ul>
+      <li>Đăng nhập, phân quyền</li>
+      <li>Làm sạch dữ liệu ở view; chuẩn hóa phiếu theo số máy</li>
+      <li>Mở rộng bộ chuẩn, chạy lặp đo độ ổn định</li>
+      <li>Biểu đồ, xuất Excel, cảnh báo chủ động</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h1>Cảm ơn</h1>
+  <p class="sub">Mã nguồn, dữ liệu mẫu, tài liệu 8 mục và kết quả đánh giá: xem repo GitHub.<br>Chạy lại đánh giá: <code>python eval/run_eval.py</code></p>
+</section>
+
+<footer id="n"></footer>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function show(k){i=Math.max(0,Math.min(S.length-1,k));S.forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('n').textContent=(i+1)+' / '+S.length;location.hash=i+1}
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1)});
+document.addEventListener('click',e=>{show(e.clientX>innerWidth/2?i+1:i-1)});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>
